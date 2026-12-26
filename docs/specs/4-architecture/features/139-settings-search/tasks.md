@@ -179,14 +179,14 @@ Order inside I9: T-139-24, T-139-25, T-139-26, T-139-27, T-139-20, T-139-21, T-1
 
 ### I6 – Gate and docs
 
-- [ ] T-139-10 – Full quality gate (NFR-139-01, NFR-139-05).  
+- [x] T-139-10 – Full quality gate (NFR-139-01, NFR-139-05).  
   _Verification commands:_  
   - `vp check --fix`  
   - `vp run typecheck`  
   - `vp test`  
   - `php artisan test --filter=LangTest`
 
-- [ ] T-139-11 – Browser pass and docs (NFR-139-02, NFR-139-03, FR-139-10 … FR-139-15, FR-139-17, FR-139-18, S-139-10, S-139-16, S-139-17, S-139-18, S-139-20 … S-139-26, S-139-28, S-139-30).  
+- [x] T-139-11 – Browser pass and docs (NFR-139-02, NFR-139-03, FR-139-10 … FR-139-15, FR-139-17, FR-139-18, S-139-10, S-139-16, S-139-17, S-139-18, S-139-20 … S-139-26, S-139-28, S-139-30).  
   _Intent:_ desktop, 390 px and `ar`: field, results, hover highlight of a required setting in another category, a locked expert row (Tab skips its controls, a screen reader reads its label and announces the controls as unavailable) becoming editable when Expert Mode is turned on, an edit made on a tab still shown after starting and after clearing a search, at 390 px `zip_deflate_level` (Expert Mode on) and a generic slider setting with label and select, a password field reset after Clear by keyboard, at 390 px a password row with its controls on their own line under the label, in Old settings style a password typed and erased leaves no Save bar, CSS typed on Custom CSS & JS still there after a search, `dropbox_key` edited in the results shown in General after clearing, a Dropbox key typed in General saved together with a result, a query typed right after toggling a General switch (results after the save and its reload, also with a slowed network), Register with a wrong key keeping it in the input with the error message, with a slowed network the content disabled while a save runs and enabled after it, the Save button loading and disabled meanwhile, keyboard focus back on a General switch or on Save after its write, empty state, Save bar, Escape; typing stays fluid after the first keystroke. Roadmap row, knowledge-map line, drift gate record in the plan.  
   _Verification commands:_ manual pass; re-run T-139-10 if anything changed.
 
