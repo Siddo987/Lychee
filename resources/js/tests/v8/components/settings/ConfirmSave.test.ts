@@ -44,6 +44,24 @@ describe("ConfirmSave", () => {
 		expect(button.attributes("disabled")).toBeDefined();
 	});
 
+	it("drops the spacers that align the toolbar with the sidebar while searching (FR-139-09)", () => {
+		const spacers = (isSearching?: boolean) =>
+			mount(ConfirmSave, {
+				props: {
+					isSaveVisible: false,
+					hasExperts: true,
+					isCollapsed: false,
+					areAllSettingsEnabled: false,
+					...(isSearching === undefined ? {} : { isSearching }),
+				},
+				global: { mocks: { $t: (key: string) => key }, stubs: { ...stubs, RouterLink: true } },
+			}).findAll("div.shrink-0");
+
+		expect(spacers(true)).toHaveLength(0);
+		expect(spacers(false)).toHaveLength(2);
+		expect(spacers()).toHaveLength(2);
+	});
+
 	it("keeps Save enabled otherwise", () => {
 		for (const button of [saveButton(false), saveButton()]) {
 			expect(button.attributes("data-loading")).toBeUndefined();

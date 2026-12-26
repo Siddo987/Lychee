@@ -343,10 +343,12 @@ describe("v8 Settings", () => {
 				expect(toolbar().props("isCollapsed")).toBe(false);
 				expect(toolbar().props("hasExperts")).toBe(true);
 				expect(toolbar().props("areAllSettingsEnabled")).toBe(false);
+				expect(toolbar().props("isSearching")).toBe(true);
 
 				await search("");
 				expect(toolbar().props("isCollapsed")).toBe(collapsed);
 				expect(toolbar().props("areAllSettingsEnabled")).toBe(tab === "all");
+				expect(toolbar().props("isSearching")).toBe(false);
 			});
 		}
 	});

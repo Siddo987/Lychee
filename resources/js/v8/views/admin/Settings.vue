@@ -28,6 +28,7 @@
 				:is-collapsed="isCollapsed"
 				:has-experts="hasExperts"
 				:are-all-settings-enabled="tab === 'all' && !isSearching"
+				:is-searching="isSearching"
 				:is-saving="busy"
 				@save="save"
 				@ready="isReady = true"
