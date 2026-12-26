@@ -9,16 +9,39 @@
 	<div class="text-center lg:hidden font-bold text-error py-3" v-html="$t('settings.small_screen')"></div>
 	<div class="pl-[calc(100vw-100%)] flex justify-center pb-10">
 		<div class="max-w-6xl w-full p-4">
+			<template v-if="isReady && configs !== undefined">
+				<UInput
+					v-model="query"
+					type="search"
+					icon="lucide:search"
+					class="w-full mb-2"
+					:placeholder="$t('settings.search.placeholder')"
+					:aria-label="$t('settings.search.placeholder')"
+					@keydown.esc="clearQuery"
+				/>
+				<!-- Mounted with the field, so the text it gets is announced (FR-139-05). -->
+				<div class="sr-only" role="status">{{ isSearching && matches.length === 0 ? $t("settings.search.no_results") : "" }}</div>
+			</template>
 			<ConfirmSave
 				:is-save-visible="modified.length > 0"
 				:is-collapsed="isCollapsed"
 				:has-experts="hasExperts"
-				:are-all-settings-enabled="tab === 'all'"
+				:are-all-settings-enabled="tab === 'all' && !isSearching"
 				@save="save"
 				@ready="isReady = true"
 			/>
 			<template v-if="isReady && configs !== undefined">
-				<div v-if="tab !== 'all'" class="flex gap-4 flex-wrap lg:flex-nowrap mt-2">
+				<SettingsSearchResults
+					v-if="isSearching"
+					class="mt-2"
+					:configs="configs"
+					:matches="matches"
+					:modified="modified"
+					@filled="update"
+					@reset="reset"
+				/>
+				<!-- Hidden, not unmounted, while searching: Custom CSS & JS keeps its unsaved editors (FR-139-13). -->
+				<div v-if="tab !== 'all'" v-show="!isSearching" class="flex gap-4 flex-wrap lg:flex-nowrap mt-2">
 					<div class="w-full lg:w-3xs shrink-0">
 						<nav class="border-0 lg:sticky top-11 mt-2 flex flex-col">
 							<a
@@ -59,11 +82,11 @@
 						</nav>
 					</div>
 					<div class="w-full">
-						<General v-if="tab === ''" :configs="configs" :hash="hash" @refresh="load" />
+						<General v-if="tab === '' && !isSearching" :configs="configs" :hash="hash" @refresh="load" />
 						<CssJs v-if="tab === 'CssJs'" />
 						<template v-for="config in configs" :key="config.cat">
 							<Fieldset
-								v-if="tab === config.cat"
+								v-if="tab === config.cat && !isSearching"
 								:legend="tCatName({ key: config.cat, name: config.name })"
 								class="pb-20 h-full"
 								legend-class="text-primary"
@@ -84,7 +107,7 @@
 						</template>
 					</div>
 				</div>
-				<AllSettings v-else :configs="configs" :hash="hash" :modified="modified" @filled="update" @reset="reset" />
+				<AllSettings v-else-if="!isSearching" :configs="configs" :hash="hash" :modified="modified" @filled="update" @reset="reset" />
 			</template>
 		</div>
 	</div>
@@ -109,6 +132,10 @@ import { watch } from "vue";
 import Fieldset from "@/v8/components/forms/basic/Fieldset.vue";
 import { useTranslation } from "@/composables/useTranslation";
 import { PENDING_CONFIG_VALUE } from "@/v8/composables/settings/pendingConfigValue";
+import SettingsSearchResults from "@/v8/components/settings/SettingsSearchResults.vue";
+import { filterConfigCategories, isSettingShown, searchTerms } from "@/v8/utils/settingsSearch";
+import { useLycheeStateStore } from "@/stores/LycheeState";
+import { storeToRefs } from "pinia";
 
 const props = defineProps<{
 	tab: string | undefined;
@@ -124,7 +151,30 @@ const hash = ref("");
 const modified = ref<App.Http.Resources.Editable.EditableConfigResource[]>([]);
 
 const { spliter } = useSplitter();
-const { tCatName, tCatDesc } = useTranslation();
+const translation = useTranslation();
+const { tCatName, tCatDesc } = translation;
+const { is_old_style } = storeToRefs(useLycheeStateStore());
+
+// Page state only: never in the URL, gone when the page is left (FR-139-08).
+const query = ref("");
+const terms = computed(() => searchTerms(query.value));
+const isSearching = computed(() => terms.value.length > 0);
+// The results list expert settings too, locked while Expert Mode is off (FR-139-04).
+const matches = computed(() =>
+	isSearching.value
+		? filterConfigCategories(configs.value ?? [], terms.value, translation, (c) =>
+				isSettingShown(c, { isOldStyle: is_old_style.value, isExpertShown: true }),
+			)
+		: [],
+);
+
+// Bound on the field only, so an Escape in a result's control (closing a select) keeps the query;
+// an Escape that ends an input method composition belongs to it, as in `blurOnEscape`.
+function clearQuery(event: KeyboardEvent) {
+	if (!event.isComposing) {
+		query.value = "";
+	}
+}
 
 const allConfigs = computed(() => configs.value?.flatMap((c) => c.configs) ?? []);
 
@@ -139,14 +189,14 @@ function navItemClass(cat: string): string {
 }
 
 const isCollapsed = computed(() => {
-	return tab.value === "" || tab.value === "CssJs";
+	return !isSearching.value && (tab.value === "" || tab.value === "CssJs");
 });
 
 const hasExperts = computed(() => {
 	if (configs.value === undefined) {
 		return false;
 	}
-	if (tab.value === "all") {
+	if (tab.value === "all" || isSearching.value) {
 		return true;
 	}
 

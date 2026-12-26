@@ -1,6 +1,6 @@
 # Feature 139 Tasks – Settings Search
 
-_Status: In progress – spec approved (#5180); I1, I2, I7, I8, I3 done (phase A); I4 done; I5, I9, I6 open_  
+_Status: In progress – spec approved (#5180); I1, I2, I7, I8, I3 done (phase A); I4, I5 done; I9, I6 open_  
 _Last updated: 2026-12-26_
 
 > Keep this checklist aligned with the feature plan increments. Stage tests before implementation, record verification commands beside each task, and prefer bite-sized entries (≤90 minutes).
@@ -102,23 +102,23 @@ _Last updated: 2026-12-26_
 
 ### I5 – Settings page wiring
 
-- [ ] T-139-08 – Red tests for the page (FR-139-01, FR-139-05, FR-139-06, FR-139-07, FR-139-08, FR-139-09, FR-139-10, S-139-06, S-139-07, S-139-08, S-139-09, S-139-12, S-139-13, S-139-15, S-139-19, S-139-33).  
+- [x] T-139-08 – Red tests for the page (FR-139-01, FR-139-05, FR-139-06, FR-139-07, FR-139-08, FR-139-09, FR-139-10, S-139-06, S-139-07, S-139-08, S-139-09, S-139-12, S-139-13, S-139-15, S-139-19, S-139-33).  
   _Intent:_ `resources/js/tests/v8/views/admin/Settings.test.ts` (shallow mount, `SettingsService` and toast mocked as in `Users.test.ts`): field with accessible name on General, a category tab, CSS & JS and All settings; typing shows the results in place of the sidebar and tab content, route unchanged (FR-139-03); whitespace-only shows the tab; an `sr-only` `role="status"` element next to the field, present and empty before any query and while matches show, holding `settings.search.no_results` once the shown results match nothing (S-139-06); Escape in the field clears, Escape on empty does nothing, Escape dispatched on an element of the results leaves the query alone, and so does an Escape with `isComposing: true` in the field; toolbar expanded while searching with the Expert Mode switch enabled on every tab, and on All settings without the link back to General; Save keeps the query and reloads; failed Save keeps query and edits; route untouched while typing (FR-139-08); `getAll` rejected on mount → error toast, the field shown, a query gives the empty state (S-139-33). One deeper case mounts `SettingsSearchResults`, `ConfigGroup` and `StringField` for real (Nuxt UI stubbed, `General` stubbed to emit `refresh`, `getAll` deferred): edit a string setting on its tab, switch to General and save there, type a query before the reload resolves, resolve it with fresh config objects; the result field shows the pending value, and Save sends exactly that value (S-139-19).  
   _Verification commands:_  
   - `vp test resources/js/tests/v8/views/admin/Settings.test.ts` (red)
 
-- [ ] T-139-09 – Wire the field, the live region and the results into `Settings.vue` (FR-139-01, FR-139-03, FR-139-05 … FR-139-09, UI-139-01 … UI-139-04).  
+- [x] T-139-09 – Wire the field, the live region and the results into `Settings.vue` (FR-139-01, FR-139-03, FR-139-05 … FR-139-09, UI-139-01 … UI-139-04).  
   _Verification commands:_  
   - `vp test resources/js/tests/v8/views/admin/Settings.test.ts`  
   - `vp check --fix <changed files>`  
   - `vp run typecheck`
 
-- [ ] T-139-18 – Red tests for the tab contents while searching and the Old-style password Save (FR-139-12, FR-139-13, S-139-21, S-139-22, S-139-27).  
+- [x] T-139-18 – Red tests for the tab contents while searching and the Old-style password Save (FR-139-12, FR-139-13, S-139-21, S-139-22, S-139-27).  
   _Intent:_ in `Settings.test.ts`: `CssJs` mounted for real (`getCss`/`getJs` mocked, `UTextarea` stubbed): type CSS, type a query, clear it → the editor still holds the typed CSS and `getCss` was called once; with the results mounted for real (as in the S-139-19 case of T-139-08): on the General tab a query removes General's `pp_dialog_nsfw_visible` from the document; on a category tab the tab's `ConfigGroup` is unmounted while one of its config-key ids occurs exactly once in the document (in the results); clearing the query mounts both again, the id still once (S-139-21). With fake timers, a real `ColorField` on a category tab (`BlossomColorPicker` stubbed to emit `change`): pick a colour, type a query 100 ms later, advance 300 ms → no Save bar, the result shows the stored colour, and a Save with another edit sends no colour key (S-139-27, pins current behaviour). Old settings style with the real `ConfigGroup` and `PasswordField`: type a password into `gallery_password` and erase it, edit one other setting, Save → `setConfigs` receives no `gallery_password` entry (S-139-22).  
   _Verification commands:_  
   - `vp test resources/js/tests/v8/views/admin/Settings.test.ts` (red for the S-139-21 cases; the S-139-22 case checks at page level what T-139-15 (I8) already made green, and S-139-27 pins current behaviour, so both pass on arrival)
 
-- [ ] T-139-19 – Keep Custom CSS & JS mounted while searching, unmount every other tab content (FR-139-13, S-139-21).  
+- [x] T-139-19 – Keep Custom CSS & JS mounted while searching, unmount every other tab content (FR-139-13, S-139-21).  
   _Intent:_ the grouped-tab container stays mounted while searching and is hidden with `v-show`; `CssJs` keeps `v-if="tab === 'CssJs'"`, so a tab switch still unmounts it; `General` and the category fieldsets get `!isSearching` in their `v-if`; All settings is not rendered while searching (FR-139-03); no `<KeepAlive>`.  
   _Verification commands:_  
   - `vp test resources/js/tests/v8/views/admin/Settings.test.ts`  
