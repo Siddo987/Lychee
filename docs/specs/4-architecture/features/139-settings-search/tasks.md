@@ -1,6 +1,6 @@
 # Feature 139 Tasks – Settings Search
 
-_Status: In progress – spec approved (#5180); I1 done_  
+_Status: In progress – spec approved (#5180); I1, I2 done_  
 _Last updated: 2026-12-26_
 
 > Keep this checklist aligned with the feature plan increments. Stage tests before implementation, record verification commands beside each task, and prefer bite-sized entries (≤90 minutes).
@@ -26,12 +26,12 @@ _Last updated: 2026-12-26_
 
 ### I2 – One visibility rule, locked rows, shared hover
 
-- [ ] T-139-03 – Red tests for the shared rule and the new `ConfigGroup` props and model (FR-139-03, FR-139-04, S-139-10, S-139-11, S-139-12, S-139-14, S-139-17).  
+- [x] T-139-03 – Red tests for the shared rule and the new `ConfigGroup` props and model (FR-139-03, FR-139-04, S-139-10, S-139-11, S-139-12, S-139-14, S-139-17).  
   _Intent:_ helper cases for `isSettingShown` (`email` never; `version` only with Old settings style; expert per `isExpertShown`); `resources/js/tests/v8/components/settings/ConfigGroup.test.ts` pinning today's rows, then `visibleKeys` hiding rows without unmounting them (FR-139-07) and `dimExperts` locking expert rows while Expert Mode is off (`opacity-50 pointer-events-none`, visually hidden text `settings.all.expert_settings` next to the expert icon and not inside an `aria-hidden` element, every input and button inside disabled: with the group mounted with `attachTo: document.body` (jsdom focuses only connected elements), `focus()` on them leaves `document.activeElement` unchanged, while the same control in an unlocked row takes focus) and unlocking them once it is on, the `fieldset` of a row that is not locked carrying `role="none"`, a row with unmet required keys staying greyed out (FR-139-04, S-139-17); `hoveredRequiredKeys` unbound keeps today's local highlight, bound it emits `update:hoveredRequiredKeys` on enter and leave and highlights rows whose key is in the bound value (S-139-10).  
   _Verification commands:_  
   - `vp test resources/js/tests/v8/utils/settingsSearch.test.ts resources/js/tests/v8/components/settings/ConfigGroup.test.ts` (red for the new cases)
 
-- [ ] T-139-04 – Move `show()` into `isSettingShown`; add the props, the hover model and the disabled `fieldset` (FR-139-03, FR-139-04, S-139-10, S-139-11, S-139-12, S-139-14, S-139-17).  
+- [x] T-139-04 – Move `show()` into `isSettingShown`; add the props, the hover model and the disabled `fieldset` (FR-139-03, FR-139-04, S-139-10, S-139-11, S-139-12, S-139-14, S-139-17).  
   _Intent:_ the row wrapper that carries `opacity-50 pointer-events-none` becomes an unstyled native `<fieldset>` (`min-w-0`), `disabled` only for locked expert rows and `role="none"` on every other row, with an `sr-only` span holding `settings.all.expert_settings` next to their expert icon; `hoveredRequiredKeys` via `defineModel` (local when unbound).  
   _Verification commands:_  
   - `vp test resources/js/tests/v8/utils/settingsSearch.test.ts resources/js/tests/v8/components/settings/ConfigGroup.test.ts`  

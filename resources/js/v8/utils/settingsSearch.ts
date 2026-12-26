@@ -60,3 +60,23 @@ export function filterConfigCategories(
 		})
 		.filter((category) => category.configs.length > 0);
 }
+
+/**
+ * Whether a setting is listed at all: `email` never, `version` only in Old settings style, expert
+ * settings only when `isExpertShown` (the tab views pass Expert Mode, the search results `true`).
+ */
+export function isSettingShown(
+	config: App.Http.Resources.Models.ConfigResource,
+	{ isOldStyle, isExpertShown }: { isOldStyle: boolean; isExpertShown: boolean },
+): boolean {
+	// We do not show that yet, may be later...
+	if (config.key === "email") {
+		return false;
+	}
+
+	if (!isOldStyle && config.key === "version") {
+		return false;
+	}
+
+	return !config.is_expert || isExpertShown;
+}

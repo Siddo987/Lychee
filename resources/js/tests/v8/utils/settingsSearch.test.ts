@@ -5,7 +5,7 @@
  */
 
 import { describe, expect, it } from "vite-plus/test";
-import { filterConfigCategories, normaliseSearchText, searchTerms, type SettingsSearchTexts } from "@/v8/utils/settingsSearch";
+import { filterConfigCategories, isSettingShown, normaliseSearchText, searchTerms, type SettingsSearchTexts } from "@/v8/utils/settingsSearch";
 
 type Config = App.Http.Resources.Models.ConfigResource;
 type Category = App.Http.Resources.Models.ConfigCategoryResource;
@@ -167,5 +167,25 @@ describe("filterConfigCategories", () => {
 		find("refresh", [gallery, frame]);
 
 		expect(frame.configs).toHaveLength(3);
+	});
+});
+
+describe("isSettingShown (DO-139-02)", () => {
+	const plain = config("site_title", "Title");
+	const expert = config("expert_flag", "Expert", "", { is_expert: true });
+
+	it("never shows email", () => {
+		expect(isSettingShown(config("email", "E-mail"), { isOldStyle: true, isExpertShown: true })).toBe(false);
+	});
+
+	it("shows version only in Old settings style", () => {
+		expect(isSettingShown(config("version", "Version"), { isOldStyle: false, isExpertShown: true })).toBe(false);
+		expect(isSettingShown(config("version", "Version"), { isOldStyle: true, isExpertShown: true })).toBe(true);
+	});
+
+	it("shows expert settings only when asked to", () => {
+		expect(isSettingShown(expert, { isOldStyle: false, isExpertShown: false })).toBe(false);
+		expect(isSettingShown(expert, { isOldStyle: false, isExpertShown: true })).toBe(true);
+		expect(isSettingShown(plain, { isOldStyle: false, isExpertShown: false })).toBe(true);
 	});
 });
