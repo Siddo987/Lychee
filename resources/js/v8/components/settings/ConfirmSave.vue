@@ -69,6 +69,8 @@
 			color="primary"
 			variant="solid"
 			class="bg-error-800 text-white font-bold px-8 hover:bg-error-700 rtl:rounded-r-none ltr:rounded-l-none"
+			:loading="props.isSaving"
+			:disabled="props.isSaving"
 			@click="emits('save')"
 			>{{ $t("settings.all.save") }}</UButton
 		>
@@ -88,6 +90,8 @@ const props = defineProps<{
 	hasExperts: boolean;
 	isCollapsed: boolean;
 	areAllSettingsEnabled: boolean;
+	// A write of the Settings page and its reload are running (FR-139-18).
+	isSaving?: boolean;
 }>();
 
 const { isLTR } = useLtRorRtL();
