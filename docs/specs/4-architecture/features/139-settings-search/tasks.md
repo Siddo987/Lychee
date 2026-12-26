@@ -1,6 +1,6 @@
 # Feature 139 Tasks – Settings Search
 
-_Status: In progress – spec approved (#5180); I1, I2, I7, I8 done_  
+_Status: In progress – spec approved (#5180); I1, I2, I7, I8, I3 done (phase A); I4, I5, I9, I6 open_  
 _Last updated: 2026-12-26_
 
 > Keep this checklist aligned with the feature plan increments. Stage tests before implementation, record verification commands beside each task, and prefer bite-sized entries (≤90 minutes).
@@ -80,7 +80,7 @@ _Last updated: 2026-12-26_
 
 ### I3 – Strings
 
-- [ ] T-139-05 – `settings.search.placeholder` and `settings.search.no_results` in every locale (FR-139-01, FR-139-05, NFR-139-05).  
+- [x] T-139-05 – `settings.search.placeholder` and `settings.search.no_results` in every locale (FR-139-01, FR-139-05, NFR-139-05).  
   _Intent:_ English in `lang/en/settings.php`; the same English text in the 25 other `lang/<locale>/settings.php`, per translating-lychee.md (Weblate translates later).  
   _Verification commands:_  
   - `php artisan test --filter=LangTest`  
