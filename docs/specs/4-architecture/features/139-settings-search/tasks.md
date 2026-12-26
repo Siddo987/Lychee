@@ -1,7 +1,7 @@
 # Feature 139 Tasks – Settings Search
 
-_Status: Not started – all questions resolved; waits for maintainer review of the spec_  
-_Last updated: 2026-12-25_
+_Status: In progress – spec approved (#5180); I1 done_  
+_Last updated: 2026-12-26_
 
 > Keep this checklist aligned with the feature plan increments. Stage tests before implementation, record verification commands beside each task, and prefer bite-sized entries (≤90 minutes).
 > **Mark tasks `[x]` immediately** after each one passes verification—do not batch completions. Update the roadmap status when all tasks are done.
@@ -12,12 +12,12 @@ _Last updated: 2026-12-25_
 
 ### I1 – Matching helper
 
-- [ ] T-139-01 – Red tests for the matching rule (FR-139-02, FR-139-04, S-139-01, S-139-02, S-139-03, S-139-04, S-139-05, S-139-07, S-139-11, S-139-34).  
+- [x] T-139-01 – Red tests for the matching rule (FR-139-02, FR-139-04, S-139-01, S-139-02, S-139-03, S-139-04, S-139-05, S-139-07, S-139-11, S-139-34).  
   _Intent:_ `resources/js/tests/v8/utils/settingsSearch.test.ts` with inline categories and fake `tDoc`/`tDetails`/`tCatName`: one word; several words across fields; a word in no field; case and diacritics; Greek final sigma (`ΡΥΘΜΙΣ` finds `Ρυθμίσεις`); Turkish dotless i (`BAŞLIĞI` finds `başlığı`); a Chinese label; a Japanese label where `か` finds `が`; key fragment; text inside and between HTML tags; whitespace-only query → no terms; a punctuation word (`?`) matches only texts that contain it (S-139-34); category order and setting order kept; categories without matches dropped; a match hidden by `isShown` does not keep its category.  
   _Verification commands:_  
   - `vp test resources/js/tests/v8/utils/settingsSearch.test.ts` (red)
 
-- [ ] T-139-02 – Helper (FR-139-02, NFR-139-04).  
+- [x] T-139-02 – Helper (FR-139-02, NFR-139-04).  
   _Intent:_ `resources/js/v8/utils/settingsSearch.ts`: `searchTerms`, `normaliseSearchText`, `filterConfigCategories`; no Vue or i18n import.  
   _Verification commands:_  
   - `vp test resources/js/tests/v8/utils/settingsSearch.test.ts`  
