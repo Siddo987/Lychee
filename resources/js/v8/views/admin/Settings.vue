@@ -93,7 +93,7 @@
 import OpenLeftMenu from "@/v8/components/headers/OpenLeftMenu.vue";
 import LoadingProgress from "@/v8/components/loading/LoadingProgress.vue";
 import { useAppToast } from "@/v8/composables/useAppToast";
-import { ref } from "vue";
+import { provide, ref } from "vue";
 import { computed } from "vue";
 import SettingsService from "@/services/settings-service";
 import { trans } from "laravel-vue-i18n";
@@ -108,6 +108,7 @@ import { useRoute, useRouter } from "vue-router";
 import { watch } from "vue";
 import Fieldset from "@/v8/components/forms/basic/Fieldset.vue";
 import { useTranslation } from "@/composables/useTranslation";
+import { PENDING_CONFIG_VALUE } from "@/v8/composables/settings/pendingConfigValue";
 
 const props = defineProps<{
 	tab: string | undefined;
@@ -126,6 +127,10 @@ const { spliter } = useSplitter();
 const { tCatName, tCatDesc } = useTranslation();
 
 const allConfigs = computed(() => configs.value?.flatMap((c) => c.configs) ?? []);
+
+// Every settings field on the page starts from the pending edit of its key, so a field mounted again
+// (tab switch) or reloaded shows what Save submits (FR-139-10).
+provide(PENDING_CONFIG_VALUE, (key) => modified.value.find((c) => c.key === key)?.value ?? undefined);
 
 // The sidebar entry of the section currently shown is coloured primary, matching the legend of
 // that section's fieldset on the right.

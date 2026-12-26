@@ -1,6 +1,6 @@
 # Feature 139 Tasks – Settings Search
 
-_Status: In progress – spec approved (#5180); I1, I2 done_  
+_Status: In progress – spec approved (#5180); I1, I2, I7 done_  
 _Last updated: 2026-12-26_
 
 > Keep this checklist aligned with the feature plan increments. Stage tests before implementation, record verification commands beside each task, and prefer bite-sized entries (≤90 minutes).
@@ -40,12 +40,12 @@ _Last updated: 2026-12-26_
 
 ### I7 – Pending values in the settings fields
 
-- [ ] T-139-12 – Red tests for pending values at mount and on reload (FR-139-07, FR-139-10, S-139-16, S-139-19).  
+- [x] T-139-12 – Red tests for pending values at mount and on reload (FR-139-07, FR-139-10, S-139-16, S-139-19).  
   _Intent:_ in `ConfigGroup.test.ts`, mount a group whose `modified` holds a pending value for one config of each field type (bool, string, number, int range, slider, zip slider, select, select options, language, colour, password value, password clear, Old settings style), with the lookup provided by the test as `Settings.vue` provides it: each field shows the pending value and its reset icon (`PasswordField`: the masked pending value, or the `Not set` badge for a pending clear; its reset is T-139-14); reset shows the saved value and emits `reset`; a key without a pending edit shows the saved value; replacing `configs` with fresh objects while the edit is pending (a reload) keeps the pending value on screen; a field mounted without the lookup provided (as on `NsfwConfig.vue` and `LandingConfig.vue`) shows the saved value, also after a reload.  
   _Verification commands:_  
   - `vp test resources/js/tests/v8/components/settings/ConfigGroup.test.ts` (red for the new cases)
 
-- [ ] T-139-13 – Provide the pending lookup; each field starts and reloads from it (FR-139-10, DO-139-04, S-139-16, S-139-19).  
+- [x] T-139-13 – Provide the pending lookup; each field starts and reloads from it (FR-139-10, DO-139-04, S-139-16, S-139-19).  
   _Intent:_ `resources/js/v8/composables/settings/pendingConfigValue.ts` (injection key, SPDX header as in `motionUrlLoader.ts`); `provide` in `Settings.vue` from `modified` (the only provider, for every tab, All settings, the results and `General.vue`); in each of the eleven field components in `forms/settings/` (all but `ResetField.vue`) the start value and the `config` watcher use the same expression, pending value first (`PasswordField`: value and `is_cleared`), while `changed` and `reset` stay.  
   _Verification commands:_  
   - `vp test resources/js/tests/v8/components/settings/ConfigGroup.test.ts`  

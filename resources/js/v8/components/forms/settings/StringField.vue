@@ -20,6 +20,7 @@
 <script setup lang="ts">
 import { computed, ref, watch } from "vue";
 import { useTranslation } from "@/composables/useTranslation";
+import { useConfigStartValue } from "@/v8/composables/settings/pendingConfigValue";
 
 const { tDoc, tDetails } = useTranslation();
 
@@ -27,7 +28,8 @@ const props = defineProps<{
 	config: App.Http.Resources.Models.ConfigResource;
 }>();
 
-const val = ref<string>(props.config.value);
+const startValue = useConfigStartValue();
+const val = ref<string>(startValue(props.config));
 
 const changed = computed(() => val.value !== props.config.value);
 const isVersion = computed(() => props.config.key === "version");
@@ -51,6 +53,6 @@ function reset() {
 // We watch props in case of updates.
 watch(
 	() => props.config,
-	(newValue, _oldValue) => (val.value = newValue.value),
+	(newValue, _oldValue) => (val.value = startValue(newValue)),
 );
 </script>

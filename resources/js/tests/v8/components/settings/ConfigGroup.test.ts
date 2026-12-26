@@ -9,10 +9,12 @@ import { mount, type VueWrapper } from "@vue/test-utils";
 import { createPinia, setActivePinia } from "pinia";
 import ConfigGroup from "@/v8/components/settings/ConfigGroup.vue";
 import { useLycheeStateStore } from "@/stores/LycheeState";
+import { PENDING_CONFIG_VALUE } from "@/v8/composables/settings/pendingConfigValue";
 
 vi.mock("laravel-vue-i18n", () => ({ trans: (key: string) => key }));
 // The colour picker's Vue package imports its stylesheet, which Node cannot load.
 vi.mock("@dayflow/blossom-color-picker-vue", () => ({ BlossomColorPicker: { template: "<div />" } }));
+vi.mock("@/services/settings-service", () => ({ default: { getLanguages: vi.fn(() => Promise.resolve({ data: ["en", "de"] })) } }));
 
 type Config = App.Http.Resources.Models.ConfigResource;
 
@@ -39,10 +41,30 @@ const switchStub = {
 	template: '<button type="button" role="switch" :aria-checked="String(modelValue)" @click="$emit(\'update:modelValue\', !modelValue)" />',
 };
 const inputStub = {
+	inheritAttrs: false,
 	props: ["modelValue"],
 	emits: ["update:modelValue"],
-	template: '<input :value="modelValue" @input="$emit(\'update:modelValue\', $event.target.value)" />',
+	template:
+		'<span><input v-bind="$attrs" :value="modelValue" @input="$emit(\'update:modelValue\', $event.target.value)" /><slot name="trailing" /></span>',
 };
+const inputNumberStub = { props: ["modelValue"], template: '<input type="number" :value="modelValue" />' };
+// Shows the selected value: a string, or the `value` of a selected option object.
+const selectMenuStub = {
+	props: ["modelValue", "items"],
+	template: '<button type="button" role="combobox" :data-value="modelValue?.value ?? modelValue" />',
+};
+const buttonStub = {
+	props: ["color", "variant", "disabled"],
+	emits: ["click"],
+	template: '<button type="button" :data-color="color" :disabled="disabled" @click="$emit(\'click\', $event)"><slot /></button>',
+};
+const inputPasswordStub = {
+	inheritAttrs: false,
+	props: ["modelValue"],
+	emits: ["update:modelValue"],
+	template: '<input type="password" v-bind="$attrs" :value="modelValue" @input="$emit(\'update:modelValue\', $event.target.value)" />',
+};
+const slotStub = { template: "<span><slot /></span>" };
 // Iconify hides its icons from assistive technology.
 const iconStub = { props: ["name"], template: '<i aria-hidden="true" :data-icon="name" />' };
 const tooltipStub = { template: "<span><slot /></span>" };
@@ -58,6 +80,20 @@ const stubs = {
 	Tooltip: tooltipStub,
 	UAlert: true,
 	Alert: true,
+	UInputNumber: inputNumberStub,
+	InputNumber: inputNumberStub,
+	USelectMenu: selectMenuStub,
+	SelectMenu: selectMenuStub,
+	UButton: buttonStub,
+	Button: buttonStub,
+	UFieldGroup: slotStub,
+	FieldGroup: slotStub,
+	UBadge: slotStub,
+	Badge: slotStub,
+	UChip: true,
+	Chip: true,
+	InputPassword: inputPasswordStub,
+	SETag: true,
 };
 
 const configs = [
@@ -274,6 +310,130 @@ describe("ConfigGroup", () => {
 			expect(wrapper!.emitted("update:hoveredRequiredKeys")).toEqual([[["req_flag"]], [[]]]);
 			// The bound value decides: nothing is highlighted until the parent passes the keys back.
 			expect(isHighlighted("req_flag")).toBe(false);
+		});
+	});
+
+	describe("pending values (FR-139-10, S-139-16, S-139-19)", () => {
+		type Case = { name: string; config: Config; pending: string; oldStyle?: boolean; shown: (row: Element) => string | null | undefined };
+
+		const checked = (row: Element) => row.querySelector("[role='switch']")?.getAttribute("aria-checked");
+		const input = (row: Element) => row.querySelector("input")?.value;
+		const selected = (row: Element) => row.querySelector("[role='combobox']")?.getAttribute("data-value");
+		const pressed = (row: Element) => row.querySelector("button[data-color='primary']")?.textContent?.trim();
+
+		const cases: Case[] = [
+			{ name: "bool", config: config("b_flag", "0|1", "0"), pending: "1", shown: checked },
+			{ name: "string", config: config("s_text", "string", "saved"), pending: "typed", shown: input },
+			{ name: "number", config: config("n_int", "int", "3"), pending: "7", shown: input },
+			{ name: "int range", config: config("n_range", "int:1:10", "3"), pending: "5", shown: input },
+			{ name: "slider", config: config("s_slider", "a|b|c", "a"), pending: "c", shown: pressed },
+			{ name: "zip slider", config: config("zip_deflate_level", "-1|0|1|2|3|4|5|6|7|8|9", "6"), pending: "9", shown: pressed },
+			{ name: "select", config: config("album_decoration", "NONE|LAYERS|ALBUM|PHOTO|ALL", "LAYERS"), pending: "ALL", shown: selected },
+			{ name: "select options", config: config("default_license", "license", "none"), pending: "CC0", shown: selected },
+			{ name: "language", config: config("lang", "string", "en"), pending: "de", shown: selected },
+			{ name: "colour", config: config("c_color", "color", "#00A6F4"), pending: "#FF2056", shown: input },
+			{ name: "Old settings style", config: config("o_text", "string", "saved"), pending: "typed", oldStyle: true, shown: input },
+		];
+
+		function mountWith(c: Case, pending: { key: string; value: string }[], provideLookup = true) {
+			useLycheeStateStore().is_old_style = c.oldStyle === true;
+			// As the Settings page provides it: the pending edit of a key in `modified`, if any.
+			const lookup = (key: string) => pending.find((m) => m.key === key)?.value;
+			wrapper = mount(ConfigGroup, {
+				props: { configs: [c.config], allConfigs: [c.config], modified: pending },
+				global: { mocks: { $t: (key: string) => key }, stubs, provide: provideLookup ? { [PENDING_CONFIG_VALUE as symbol]: lookup } : {} },
+				attachTo: document.body,
+			});
+			return wrapper.find(".relative").element;
+		}
+
+		const resetIcon = (row: Element) => row.querySelector("[data-icon='lucide:circle-alert']");
+
+		for (const c of cases) {
+			it(`${c.name}: starts from the pending value, with its reset action`, () => {
+				const row = mountWith(c, [{ key: c.config.key, value: c.pending }]);
+
+				expect(c.shown(row)).toBe(c.name === "bool" ? "true" : c.pending);
+				expect(resetIcon(row)).not.toBeNull();
+			});
+
+			it(`${c.name}: reset shows the saved value and emits reset`, async () => {
+				const row = mountWith(c, [{ key: c.config.key, value: c.pending }]);
+
+				(resetIcon(row) as HTMLElement).click();
+				await wrapper!.vm.$nextTick();
+
+				expect(c.shown(row)).toBe(c.name === "bool" ? "false" : c.config.value);
+				expect(wrapper!.emitted("reset")).toEqual([[c.config.key]]);
+			});
+
+			it(`${c.name}: keeps the pending value when the configs reload`, async () => {
+				const row = mountWith(c, [{ key: c.config.key, value: c.pending }]);
+
+				await wrapper!.setProps({ configs: [{ ...c.config }], allConfigs: [{ ...c.config }] });
+
+				expect(c.shown(row)).toBe(c.name === "bool" ? "true" : c.pending);
+			});
+
+			it(`${c.name}: shows the saved value without a pending edit or without the lookup`, async () => {
+				const saved = c.name === "bool" ? "false" : c.config.value;
+				let row = mountWith(c, []);
+				expect(c.shown(row)).toBe(saved);
+				expect(resetIcon(row)).toBeNull();
+				wrapper!.unmount();
+
+				row = mountWith(c, [{ key: c.config.key, value: c.pending }], false);
+				expect(c.shown(row)).toBe(saved);
+				await wrapper!.setProps({ configs: [{ ...c.config }], allConfigs: [{ ...c.config }] });
+				expect(c.shown(row)).toBe(saved);
+			});
+		}
+
+		it("colour: an unfinished hex code goes back to the pending colour on blur, not to the saved one", async () => {
+			const colour = cases.find((c) => c.name === "colour")!;
+			const row = mountWith(colour, [{ key: colour.config.key, value: colour.pending }]);
+			const hex = row.querySelector("input") as HTMLInputElement;
+
+			hex.value = "#ab";
+			hex.dispatchEvent(new Event("input"));
+			await wrapper!.vm.$nextTick();
+			hex.dispatchEvent(new Event("blur"));
+			await wrapper!.vm.$nextTick();
+
+			expect(hex.value).toBe(colour.pending);
+		});
+
+		const password = config("gallery_password", "password", "", { is_set: true });
+		const passwordCase: Case = { name: "password", config: password, pending: "", shown: input };
+		const badge = (row: Element) => row.textContent ?? "";
+
+		it("password: shows a pending new password masked, also after a reload", async () => {
+			const row = mountWith(passwordCase, [{ key: "gallery_password", value: "secret" }]);
+
+			expect(input(row)).toBe("secret");
+			expect(row.querySelector("input")?.type).toBe("password");
+			await wrapper!.setProps({ configs: [{ ...password }], allConfigs: [{ ...password }] });
+			expect(input(row)).toBe("secret");
+		});
+
+		it("password: shows a pending clear as cleared, also after a reload", async () => {
+			const row = mountWith(passwordCase, [{ key: "gallery_password", value: "" }]);
+
+			expect(badge(row)).toContain("settings.password_field.not_set");
+			expect(input(row)).toBe("");
+			await wrapper!.setProps({ configs: [{ ...password }], allConfigs: [{ ...password }] });
+			expect(badge(row)).toContain("settings.password_field.not_set");
+		});
+
+		it("password: shows an empty input and the badge from is_set without a pending edit or the lookup", () => {
+			let row = mountWith(passwordCase, []);
+			expect(input(row)).toBe("");
+			expect(badge(row)).toContain("settings.password_field.set");
+			expect(badge(row)).not.toContain("settings.password_field.not_set");
+			wrapper!.unmount();
+
+			row = mountWith(passwordCase, [{ key: "gallery_password", value: "" }], false);
+			expect(badge(row)).not.toContain("settings.password_field.not_set");
 		});
 	});
 });

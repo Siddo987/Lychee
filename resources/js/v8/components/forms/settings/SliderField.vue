@@ -39,6 +39,7 @@
 import { computed, ref, watch } from "vue";
 import ResetField from "./ResetField.vue";
 import { useTranslation } from "@/composables/useTranslation";
+import { useConfigStartValue } from "@/v8/composables/settings/pendingConfigValue";
 
 const { tDoc, tDetails } = useTranslation();
 
@@ -48,7 +49,8 @@ const props = defineProps<{
 	details?: string;
 }>();
 
-const val = ref<string>(props.config.value);
+const startValue = useConfigStartValue();
+const val = ref<string>(startValue(props.config));
 const options = ref(props.config.type.split("|"));
 
 const changed = computed(() => val.value !== props.config.value);
@@ -70,6 +72,6 @@ function reset() {
 // We watch props in case of updates.
 watch(
 	() => props.config,
-	(newValue, _oldValue) => (val.value = newValue.value),
+	(newValue, _oldValue) => (val.value = startValue(newValue)),
 );
 </script>
