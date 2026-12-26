@@ -1,6 +1,6 @@
 # Feature 139 Tasks – Settings Search
 
-_Status: In progress – spec approved (#5180); I1, I2, I7, I8, I3 done (phase A); I4, I5, I9, I6 open_  
+_Status: In progress – spec approved (#5180); I1, I2, I7, I8, I3 done (phase A); I4 done; I5, I9, I6 open_  
 _Last updated: 2026-12-26_
 
 > Keep this checklist aligned with the feature plan increments. Stage tests before implementation, record verification commands beside each task, and prefer bite-sized entries (≤90 minutes).
@@ -88,12 +88,12 @@ _Last updated: 2026-12-26_
 
 ### I4 – Results component
 
-- [ ] T-139-06 – Red tests for the results (FR-139-03, FR-139-05, FR-139-07, S-139-06, S-139-09, S-139-10, S-139-14).  
+- [x] T-139-06 – Red tests for the results (FR-139-03, FR-139-05, FR-139-07, S-139-06, S-139-09, S-139-10, S-139-14).  
   _Intent:_ `resources/js/tests/v8/components/settings/SettingsSearchResults.test.ts`: categories with legends in order; category without shown matches hidden; the empty state (`UEmpty` with `settings.search.no_results`) once the terms match nothing, and no category legend; `filled`/`reset` passed up; `allConfigs` passed to every `ConfigGroup`; two categories where a dependent in one requires a disabled setting in the other: `mouseenter` on the dependent row highlights the required row in the other group, `mouseleave` clears it (S-139-10); changing the terms does not remount `ConfigGroup` (FR-139-07, NFR-139-02).  
   _Verification commands:_  
   - `vp test resources/js/tests/v8/components/settings/SettingsSearchResults.test.ts` (red)
 
-- [ ] T-139-07 – `SettingsSearchResults.vue` (FR-139-03, FR-139-04, FR-139-05, FR-139-07, UI-139-02, UI-139-03).  
+- [x] T-139-07 – `SettingsSearchResults.vue` (FR-139-03, FR-139-04, FR-139-05, FR-139-07, UI-139-02, UI-139-03).  
   _Intent:_ one hover ref bound with `v-model:hovered-required-keys` to every `ConfigGroup`.  
   _Verification commands:_  
   - `vp test resources/js/tests/v8/components/settings/SettingsSearchResults.test.ts`  

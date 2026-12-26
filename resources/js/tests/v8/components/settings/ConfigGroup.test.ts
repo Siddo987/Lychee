@@ -10,6 +10,7 @@ import { createPinia, setActivePinia } from "pinia";
 import ConfigGroup from "@/v8/components/settings/ConfigGroup.vue";
 import { useLycheeStateStore } from "@/stores/LycheeState";
 import { PENDING_CONFIG_VALUE } from "@/v8/composables/settings/pendingConfigValue";
+import { config, stubs } from "./settingsStubs";
 
 vi.mock("laravel-vue-i18n", () => ({ trans: (key: string) => key }));
 // The colour picker's Vue package imports its stylesheet, which Node cannot load.
@@ -17,84 +18,6 @@ vi.mock("@dayflow/blossom-color-picker-vue", () => ({ BlossomColorPicker: { temp
 vi.mock("@/services/settings-service", () => ({ default: { getLanguages: vi.fn(() => Promise.resolve({ data: ["en", "de"] })) } }));
 
 type Config = App.Http.Resources.Models.ConfigResource;
-
-function config(key: string, type: string, value: string, extra: Partial<Config> = {}): Config {
-	return {
-		key,
-		type,
-		value,
-		is_set: false,
-		documentation: `Label of ${key}`,
-		details: "",
-		is_expert: false,
-		require_se: false,
-		order: null,
-		required_keys: [],
-		...extra,
-	};
-}
-
-// Native controls, so that a disabled fieldset disables them as it does the controls Nuxt UI renders.
-const switchStub = {
-	props: ["modelValue"],
-	emits: ["update:modelValue"],
-	template: '<button type="button" role="switch" :aria-checked="String(modelValue)" @click="$emit(\'update:modelValue\', !modelValue)" />',
-};
-const inputStub = {
-	inheritAttrs: false,
-	props: ["modelValue"],
-	emits: ["update:modelValue"],
-	template:
-		'<span><input v-bind="$attrs" :value="modelValue" @input="$emit(\'update:modelValue\', $event.target.value)" /><slot name="trailing" /></span>',
-};
-const inputNumberStub = { props: ["modelValue"], template: '<input type="number" :value="modelValue" />' };
-// Shows the selected value: a string, or the `value` of a selected option object.
-const selectMenuStub = {
-	props: ["modelValue", "items"],
-	template: '<button type="button" role="combobox" :data-value="modelValue?.value ?? modelValue" />',
-};
-const buttonStub = {
-	props: ["color", "variant", "disabled"],
-	emits: ["click"],
-	template: '<button type="button" :data-color="color" :disabled="disabled" @click="$emit(\'click\', $event)"><slot /></button>',
-};
-const inputPasswordStub = {
-	inheritAttrs: false,
-	props: ["modelValue"],
-	emits: ["update:modelValue"],
-	template: '<input type="password" v-bind="$attrs" :value="modelValue" @input="$emit(\'update:modelValue\', $event.target.value)" />',
-};
-const slotStub = { template: "<span><slot /></span>" };
-// Iconify hides its icons from assistive technology.
-const iconStub = { props: ["name"], template: '<i aria-hidden="true" :data-icon="name" />' };
-const tooltipStub = { template: "<span><slot /></span>" };
-
-const stubs = {
-	USwitch: switchStub,
-	Switch: switchStub,
-	UInput: inputStub,
-	Input: inputStub,
-	UIcon: iconStub,
-	Icon: iconStub,
-	UTooltip: tooltipStub,
-	Tooltip: tooltipStub,
-	UAlert: true,
-	Alert: true,
-	UInputNumber: inputNumberStub,
-	InputNumber: inputNumberStub,
-	USelectMenu: selectMenuStub,
-	SelectMenu: selectMenuStub,
-	UButton: buttonStub,
-	Button: buttonStub,
-	UFieldGroup: slotStub,
-	FieldGroup: slotStub,
-	UBadge: slotStub,
-	Badge: slotStub,
-	UChip: true,
-	Chip: true,
-	InputPassword: inputPasswordStub,
-	SETag: true,
-};
 
 const configs = [
 	config("email", "string", "admin@example.com"),
