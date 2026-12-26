@@ -1,6 +1,6 @@
 # Feature 139 Tasks – Settings Search
 
-_Status: In progress – spec approved (#5180); I1, I2, I7 done_  
+_Status: In progress – spec approved (#5180); I1, I2, I7, I8 done_  
 _Last updated: 2026-12-26_
 
 > Keep this checklist aligned with the feature plan increments. Stage tests before implementation, record verification commands beside each task, and prefer bite-sized entries (≤90 minutes).
@@ -54,24 +54,24 @@ _Last updated: 2026-12-26_
 
 ### I8 – Password reset, slider fields below `sm`
 
-- [ ] T-139-14 – Red tests for the password reset, also in Old settings style (FR-139-12, S-139-20, S-139-22).  
+- [x] T-139-14 – Red tests for the password reset, also in Old settings style (FR-139-12, S-139-20, S-139-22).  
   _Intent:_ `resources/js/tests/v8/components/forms/settings/PasswordField.test.ts`: no reset action without a change; after typing a new password, and after Clear, the reset action shows; using it empties the input, restores the badge from `is_set`, re-enables Clear when `is_set` and emits `reset`; nothing in the field ever holds the saved password; `ResetField` renders a `button` named `settings.all.reset_tooltip` that can take focus (mounted with `attachTo: document.body`); label and control row carry `w-full sm:w-1/2`; typing a password and erasing it emits `reset`, never `filled` with `""`. In `ConfigGroup.test.ts`, Old settings style renders `PasswordField` (not `OldField`) for a `password` config and `OldField` for the others (S-139-22).  
   _Verification commands:_  
   - `vp test resources/js/tests/v8/components/forms/settings/PasswordField.test.ts resources/js/tests/v8/components/settings/ConfigGroup.test.ts` (red)
 
-- [ ] T-139-15 – Reset action and narrow layout in `PasswordField`, `ResetField` as a native button, `PasswordField` in Old settings style (FR-139-12, S-139-20, S-139-22).  
+- [x] T-139-15 – Reset action and narrow layout in `PasswordField`, `ResetField` as a native button, `PasswordField` in Old settings style (FR-139-12, S-139-20, S-139-22).  
   _Intent:_ `ResetField` shown while `val !== ""` or `is_cleared`, between the badge and the input; label and control row `w-full sm:w-1/2` instead of `w-1/2`; reset sets `val = ""`, `is_cleared = false` and emits `reset`; `ResetField` wraps its icon in `<button type="button">` with the tooltip text as accessible name, icon and click unchanged; in `ConfigGroup.vue` the Old settings style branch skips `password` configs (`is_old_style && config.type !== 'password'`), so they reach the existing `PasswordField` branch.  
   _Verification commands:_  
   - `vp test resources/js/tests/v8/components/forms/settings/PasswordField.test.ts resources/js/tests/v8/components/settings/ConfigGroup.test.ts`  
   - `vp check --fix <changed files>`  
   - `vp run typecheck`
 
-- [ ] T-139-16 – Red tests for slider fields below `sm` (FR-139-11, S-139-18).  
+- [x] T-139-16 – Red tests for slider fields below `sm` (FR-139-11, S-139-18).  
   _Intent:_ `resources/js/tests/v8/components/forms/settings/SliderField.test.ts` for `SliderField` and `ZipSliderField`: the label is not inside a `hidden` container; the button group carries `hidden sm:flex`, a `USelectMenu` (stubbed) carries `sm:hidden`, has the same options and value and is labelled by the setting's label; choosing an option in the select emits `filled` like a button click; reset sets both back.  
   _Verification commands:_  
   - `vp test resources/js/tests/v8/components/forms/settings/SliderField.test.ts` (red)
 
-- [ ] T-139-17 – Narrow layout of `SliderField` and `ZipSliderField` (FR-139-11, S-139-18).  
+- [x] T-139-17 – Narrow layout of `SliderField` and `ZipSliderField` (FR-139-11, S-139-18).  
   _Intent:_ root row always shown (`flex flex-wrap`), label visible; `UFieldGroup` `hidden sm:flex`; `USelectMenu` `sm:hidden` bound to the same `val` and `update`, as in `SelectField`; help text unchanged (`hidden sm:block`).  
   _Verification commands:_  
   - `vp test resources/js/tests/v8/components/forms/settings/SliderField.test.ts`  

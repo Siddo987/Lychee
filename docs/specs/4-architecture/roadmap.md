@@ -6,7 +6,7 @@ High-level planning document for Lychee features and architectural initiatives.
 
 | Feature ID | Name | Status | Priority | Assignee | Started | Updated | Progress |
 |------------|------|--------|----------|----------|---------|---------|----------|
-| 139 | Settings Search | In Progress | P2 | Siddo987 | 2026-12-25 | 2026-12-26 | Spec merged (#5180); I1 matching helper, I2 visibility rule, locked rows and shared hover, I7 pending values in the fields done |
+| 139 | Settings Search | In Progress | P2 | Siddo987 | 2026-12-25 | 2026-12-26 | Spec merged (#5180); I1 matching helper, I2 visibility rule, locked rows and shared hover, I7 pending values in the fields, I8 password reset and slider fields below `sm` done |
 | 140 | Watermark Light/Dark | Testing | P2 | Siddo987 | 2026-12-25 | 2026-12-26 | Spec merged in #5181; implementation I1–I8 done, browser check of the edit-form row and the preview page open |
 | 141 | Fix Ghostbuster Orphans | Testing | P1 | Siddo987 | 2026-12-26 | 2026-12-26 | [#5184](https://github.com/LycheeOrg/Lychee/pull/5184): `lychee:ghostbuster` no longer deletes watermarked copies, album tracks and face crops; indexed per-file lookups after review |
 

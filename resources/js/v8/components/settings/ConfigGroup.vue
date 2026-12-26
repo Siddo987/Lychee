@@ -14,7 +14,8 @@
 						<UIcon v-if="config.is_expert" name="lucide:graduation-cap" class="text-primary-500" />
 						<span v-if="isLocked(config)" class="sr-only">{{ $t("settings.all.expert_settings") }}</span>
 					</div>
-					<template v-if="is_old_style">
+					<!-- Password configs keep PasswordField in Old settings style: masked, with Clear and reset (FR-139-12). -->
+					<template v-if="is_old_style && config.type !== 'password'">
 						<OldField :config="config" @filled="filled" @reset="reset" />
 					</template>
 					<div v-else class="w-full">

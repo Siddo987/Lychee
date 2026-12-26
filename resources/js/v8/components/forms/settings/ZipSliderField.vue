@@ -1,9 +1,10 @@
 <template>
-	<div class="items-center flex-wrap gap-4 justify-between hidden sm:flex">
-		<div class="text-highlighted">{{ tDoc(props.config) }}</div>
+	<!-- Buttons from sm up; below sm, a select like SelectField's takes their place (FR-139-11). -->
+	<div class="flex flex-wrap items-center gap-4 justify-between">
+		<label :for="props.config.key" class="flex-1 text-highlighted">{{ tDoc(props.config) }}</label>
 		<div class="flex gap-4 items-center">
 			<ResetField v-if="changed" @click="reset" />
-			<UFieldGroup>
+			<UFieldGroup class="hidden sm:flex">
 				<UButton
 					v-for="option in options"
 					:key="option"
@@ -18,6 +19,13 @@
 					{{ option }}
 				</UButton>
 			</UFieldGroup>
+			<USelectMenu
+				:id="props.config.key"
+				v-model="val"
+				class="w-48 shrink-0 border-none sm:hidden"
+				:items="options"
+				@update:model-value="update"
+			/>
 		</div>
 	</div>
 </template>

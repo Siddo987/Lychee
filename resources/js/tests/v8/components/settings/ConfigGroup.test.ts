@@ -203,6 +203,18 @@ describe("ConfigGroup", () => {
 		});
 	});
 
+	describe("Old settings style (FR-139-12, S-139-22)", () => {
+		it("renders PasswordField for a password config and OldField for the others", () => {
+			useLycheeStateStore().is_old_style = true;
+			const password = config("gallery_password", "password", "", { is_set: true });
+			mountGroup({ configs: [password, configs[2]], allConfigs: [password, configs[2]] });
+
+			expect(wrapper!.findAllComponents({ name: "PasswordField" })).toHaveLength(1);
+			expect(wrapper!.findAllComponents({ name: "OldField" })).toHaveLength(1);
+			expect((document.getElementById("gallery_password") as HTMLInputElement).type).toBe("password");
+		});
+	});
+
 	describe("rows in a native fieldset (FR-139-04)", () => {
 		it("gives the fieldset of a row that is not locked role none, so it is no unnamed group", () => {
 			useLycheeStateStore().is_expert_mode = true;
