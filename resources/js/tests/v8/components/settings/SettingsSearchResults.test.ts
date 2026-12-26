@@ -6,6 +6,7 @@
 
 import { afterEach, beforeEach, describe, expect, it, vi } from "vite-plus/test";
 import { mount, type VueWrapper } from "@vue/test-utils";
+import { nextTick } from "vue";
 import { createPinia, setActivePinia } from "pinia";
 import SettingsSearchResults from "@/v8/components/settings/SettingsSearchResults.vue";
 import ConfigGroup from "@/v8/components/settings/ConfigGroup.vue";
@@ -69,6 +70,7 @@ describe("SettingsSearchResults", () => {
 	afterEach(() => {
 		wrapper?.unmount();
 		wrapper = undefined;
+		vi.useRealTimers();
 	});
 
 	it("lists the matching categories in loaded order, each under its legend (FR-139-03)", () => {
@@ -152,5 +154,51 @@ describe("SettingsSearchResults", () => {
 
 		expect(wrapper!.findAllComponents(ConfigGroup).map((g) => g.vm.$.uid)).toEqual(uids);
 		expect(document.getElementById("site_title")).toBe(field);
+	});
+
+	it("mounts the rows in chunks of 40, one chunk a frame after each paint, the shown ones first (NFR-139-02)", async () => {
+		vi.useFakeTimers({ toFake: ["requestAnimationFrame", "cancelAnimationFrame", "setTimeout", "clearTimeout"] });
+		const big = (cat: string) =>
+			category(
+				cat,
+				Array.from({ length: 30 }, (_, i) => config(`${cat}_${i}`, "0|1", "0")),
+			);
+		const configs = [
+			big("A"),
+			big("B"),
+			big("C"),
+			category("Frame", [config("frame_time", "0|1", "0", { documentation: "Show the current time" })]),
+		];
+		const shown = filterConfigCategories(configs, searchTerms("time"), useTranslation(), () => true);
+		wrapper = mount(SettingsSearchResults, {
+			props: { configs, matches: shown, modified: [] },
+			global: { mocks: { $t: (key: string) => key }, stubs },
+			attachTo: document.body,
+		});
+		const legends = () => wrapper!.findAll("legend").map((l) => l.text());
+		const rows = () => wrapper!.findAll(".relative.flex.gap-2").length;
+		const field = document.getElementById("frame_time");
+
+		// The shown row and the next 39 in loaded order: A_0 … A_29, B_0 … B_8.
+		expect(rows()).toBe(40);
+		expect(legends()).toEqual(["Category A", "Category B", "Category Frame"]);
+		expect(shownLegends()).toEqual(["Category Frame"]);
+
+		// The next chunk runs right after the next paint, not before it.
+		vi.advanceTimersToNextFrame();
+		await nextTick();
+		expect(rows()).toBe(40);
+		vi.advanceTimersToNextTimer();
+		await nextTick();
+		expect(rows()).toBe(80);
+		expect(legends()).toEqual(["Category A", "Category B", "Category C", "Category Frame"]);
+
+		vi.advanceTimersToNextFrame();
+		vi.advanceTimersToNextTimer();
+		await nextTick();
+		expect(rows()).toBe(91);
+		expect(vi.getTimerCount()).toBe(0);
+		expect(shownLegends()).toEqual(["Category Frame"]);
+		expect(document.getElementById("frame_time")).toBe(field);
 	});
 });
